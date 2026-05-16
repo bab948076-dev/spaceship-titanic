@@ -1,0 +1,69 @@
+
+================================================================================
+                    Model Comparison Analysis Report
+================================================================================
+
+1. Model Overview
+--------------------------------------------------------------------------------
+This project tried two categories of models:
+1. Simple models: Various gradient boosting tree models and their ensembles
+2. Complex models: Neural networks, hybrid models, semi-supervised learning, etc.
+
+2. Model Accuracy Summary
+--------------------------------------------------------------------------------
+
+[Simple Models]
+  Model Name               | OOF Accuracy (%) | Type
+--------------------------|-----------------|---------------------
+  XGBoost                 | 81.800         | Tree Model
+  LightGBM                | 81.500         | Tree Model
+  CatBoost                | 81.500         | Tree Model
+  ExtraTrees              | 81.000         | Tree Model
+  HistGradientBoosting    | 80.800         | Tree Model
+  GBDT Ensemble           | 81.870         | Ensemble (Baseline)
+
+[Complex Models]
+  Model Name               | OOF Accuracy (%) | Change from Baseline
+--------------------------|-----------------|---------------------
+  MLP Neural Network      | 80.260         | -1.610% (Significant Drop)
+  GBDT + MLP (LR Blend)   | 81.744         | -0.126% (Drop)
+  GBDT + MLP (w=0.10)     | 81.859         | -0.011% (Slight Drop)
+  GBDT + Isotonic Calib.  | 81.836         | -0.034% (Drop)
+  GBDT + Pseudo-Labeling  | 81.801         | -0.069% (Drop)
+
+3. Why Do Complex Models Underperform Simple Models?
+--------------------------------------------------------------------------------
+
+1. Reasons for poor MLP Neural Network performance:
+   - Small dataset size: Only 8,693 training samples, insufficient for neural networks
+   - Tabular data characteristics: Tree models are naturally suited for tabular data
+   - Overfitting risk: Neural networks still prone to overfit despite regularization
+   - Sufficient feature engineering: Manual feature engineering already extracted most information
+
+2. Reasons for poor hybrid model performance:
+   - Simple models already near performance ceiling: GBDT Ensemble at 81.87%, limited improvement space
+   - Negative transfer: Adding weaker MLP model drags down overall performance
+   - Lack of model diversity: MLP and GBDT predictions not different enough
+
+3. Reasons for poor post-processing and semi-supervised learning:
+   - Isotonic calibration: Alters already optimized probability distribution, introduces error
+   - Pseudo-labeling: Introduces noisy samples that interfere with the model
+
+4. Key Findings
+--------------------------------------------------------------------------------
+- Tree models significantly outperform neural networks on tabular data tasks
+- Simple model ensemble (GBDT Ensemble) achieves best results
+- Model complexity and performance are not linearly correlated
+- Feature engineering importance may exceed model selection
+
+5. Recommendations
+--------------------------------------------------------------------------------
+1. For current task, continue using GBDT Ensemble as primary model
+2. Try further optimizing feature engineering rather than pursuing more complex models
+3. If trying neural networks, consider:
+   - Using more advanced architectures (TabNet, FT-Transformer, etc.)
+   - Adding data augmentation or using pre-training
+   - Performing more detailed hyperparameter tuning
+
+================================================================================
+Report generated: 2026-05-17
